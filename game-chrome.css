@@ -94,6 +94,8 @@ dialog{border:3px solid #a37a95;border-bottom:0;border-radius:21px 21px 0 0;back
 select:focus-visible{outline:3px solid #8d6aa8;outline-offset:3px}
 @media(max-height:690px){.secondary{margin-top:7px}.home-links .resume-button{margin-top:0}}
 .controls.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}.controls.pair .primary{padding-left:26px;padding-right:22px}.controls.pair .secondary{margin:0;min-height:47px;padding:8px 6px}
-@media(max-height:690px){.controls.pair .primary{font-size:14px}.controls.pair .secondary{min-height:44px;font-size:14px}.landing-title{padding:34px 15px 11px}.landing-title h1{margin:4px 0 0;font-size:22px}.landing-title h1 br{display:none}}
+@media(max-height:690px){.controls.pair .primary{font-size:14px}.controls.pair .secondary{min-height:44px;font-size:14px}}
+@media(max-height:760px){.landing-title{padding:34px 15px 11px}.landing-title h1{margin:4px 0 0;font-size:22px}.landing-title h1 br{display:none}}
+@media(max-height:620px){.landing-title{padding-bottom:7px}}
 #sheet[data-kind=confirm]{height:260px}
 @media(max-height:690px){#sheet[data-kind=food-detail] .food-hero{margin:0 0 8px}#sheet[data-kind=food-detail] .taste-row{margin:8px 0}#sheet[data-kind=food-detail] .taste-row>div{padding:8px 10px}#sheet[data-kind=food-detail] #sheet-body p{margin:6px 0}#sheet[data-kind=food-detail] .notice{margin:7px 0;padding:8px 10px}}

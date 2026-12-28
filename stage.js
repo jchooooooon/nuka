@@ -135,14 +135,17 @@
  const served=fv&&s.food.stage==='served',camTarget=cameraTarget();const preparing=fv&&s.food.stage==='prep'&&a?.kind!=='place';const handPlace=a?.kind==='place'&&fv&&!M.cuts[f.id]; /* 통째 재료는 손으로 들고 와 내려놓는다 */
  const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.fillStyle='#e9c6b1';c.fillRect(0,0,w,h);
  /* 낮은 화면에서는 폭을 가득 채우고 위아래를 조금 덜 보여 준다 */
- const zoom=Math.min(w/1024,h/(view==='home'?760:1080)),seen=Math.min(1536,h/zoom),top=Math.min(served?85:30,1536-seen);
+ let zoom=Math.min(w/1024,h/(view==='home'?760:1080)),lift=served?85:30;
+ /* 첫 화면은 제목 글자 위로 통 앞쪽 테두리(1163)가 보일 만큼만 물러난다. 이미 보이면 그대로 */
+ const words=view==='home'&&canvas.parentNode.querySelector('.landing-title>span');if(words){const room=(words.getBoundingClientRect().top-r.top-10)*dpr;if(room>0){lift=Math.max(30,Math.min(100,1163-room/zoom));zoom=Math.min(zoom,room/(1163-lift));}}
+ const seen=Math.min(1536,h/zoom),top=Math.min(lift,1536-seen);
  const camNow=performance.now(),camStep=Math.min(60,camNow-(camAt||camNow))/650;cam=camTarget>cam?Math.min(camTarget,cam+camStep):Math.max(camTarget,cam-camStep);camAt=camNow;
  /* 확대 화면의 중심은 통. 배경 그림 아래로 벗어나지 않게 한다 */
- const ce=ease(cam),grow=1+.8*ce,cz=zoom*grow,cx=512+(566-512)*ce,cy=(top+seen/2)*(1-ce)+Math.min(1120,1536-seen/2/1.8)*ce;view1={top:cy*cz/dpr-h/2/dpr,zoom:cz/dpr};
- if(zoom*1024<w-1&&image('fixed-kitchen').naturalWidth){const k=w/1024;c.drawImage(image('fixed-kitchen'),0,-300*k,1024*k,1536*k);}
+ const ce=ease(cam),grow=1+.8*ce,cz=zoom*grow,mid=view==='home'&&zoom*1024<w-1?512+Math.min(90,(w/zoom-1024)/2)-(w/zoom-1024)/2:512,cx=mid+(566-mid)*ce,cy=(top+seen/2)*(1-ce)+Math.min(1120,1536-seen/2/1.8)*ce;view1={top:cy*cz/dpr-h/2/dpr,zoom:cz/dpr};
+ if(view!=='home'&&zoom*1024<w-1&&image('fixed-kitchen').naturalWidth){const k=w/1024;c.drawImage(image('fixed-kitchen'),0,-300*k,1024*k,1536*k);}
  c.setTransform(cz,0,0,cz,w/2-cx*cz,h/2-cy*cz);
  const front=Math.round(1163*view1.zoom-view1.top)+'px';if(canvas.parentNode.style.getPropertyValue('--tub-front')!==front)canvas.parentNode.style.setProperty('--tub-front',front);
- const bg=image('fixed-kitchen');if(bg.complete&&bg.naturalWidth)c.drawImage(bg,0,0,1024,1536);if(preparing){const prep=image('prep-worktop');if(prep.complete&&prep.naturalWidth)c.drawImage(prep,0,970,1024,566,0,970,1024,566);}
+ const bg=image('fixed-kitchen');if(bg.complete&&bg.naturalWidth){if(view==='home'&&zoom*1024<w-1){/* 물러나서 생긴 양옆은 부엌 그림을 뒤집어 이어 붙인다. 오른쪽은 90까지만(더 넓으면 통이 하나 더 비친다) */for(const x of [1,2047]){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(bg,0,0,1024,1536);c.restore();}}c.drawImage(bg,0,0,1024,1536);}if(preparing){const prep=image('prep-worktop');if(prep.complete&&prep.naturalWidth)c.drawImage(prep,0,970,1024,566,0,970,1024,566);}
  moisture=job?.kind==='blend'?(segment.cycle+(segment.kind==='pour'?clamp(segment.t):1))/3:view==='food'||view==='pantry'?1:['batch','ready','salt','dissolve'].includes(s.phase)?0:s.phase==='pour'?(s.round+(a?clamp((t-.18)/.66):0))/3:s.phase==='mix'?(s.round+1)/3:1;const fill=fillFor(s,view,a?.kind,t);if(!(preparing))surface(fill);let id='pick',n=5,pulse=0;
  if(work&&['ready','starter'].includes(s.phase)){id='add';n=a&&t>.18&&t<.84?1:3;}
  if(work&&s.phase==='salt'){id='salt';n=a&&t>.18?1:0;}
